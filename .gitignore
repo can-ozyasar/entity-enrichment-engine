@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.env
+*.db
+*.sqlite
+*.parquet
+*.zip
+!examples/synthetic_demo/*.csv
+dist/
+build/
+*.egg-info/
+outputs/
+logs/

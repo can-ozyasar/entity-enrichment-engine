@@ -1,0 +1,4 @@
+country,legal_id,company_name,address,activity_code,activity_scheme,sector,source
+DE,HRB10021,Nordic Timber Systems GmbH,"Industriestr. 14, 20095 Hamburg",44110000,cpv,construction_materials,eu-tenders
+GB,08112233,Apex Building Components Ltd,"100 Victoria Street, SW1E 5JL London",44190000,cpv,building_wholesalers,uk-tenders
+FR,499887766,Sud Est Isolation SAS,"88 Boulevard National, 13001 Marseille",45320000,cpv,facade_insulation,eu-tenders
