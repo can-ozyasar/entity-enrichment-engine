@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity Catalog Viewer</title>
+<style>
+  :root { --bg: #f6f4ef; --card: #ffffff; --ink: #1d1b18; --muted: #6b665c; --accent: #0e6a5b; --border: #ded7c7; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: baseline; }
+  h1 { margin: 0; font-size: 24px; }
+  small { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  input[type="search"] { width: 100%; max-width: 420px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  th { background: #fbf9f4; position: sticky; top: 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .badge { background: #edf5f3; color: var(--accent); padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><small>Local · Read-Only · DuckDB</small><h1>Entity Catalog Viewer</h1></div>
+    <div id="meta"></div>
+  </header>
+  <div id="tabs" class="tabs"></div>
+  <div id="profile" class="card">Select a dataset above.</div>
+  <div class="card">
+    <div style="margin-bottom:12px;"><input id="search" type="search" placeholder="Filter across all columns..."></div>
+    <div style="overflow:auto; max-height: 540px;"><table id="grid"></table></div>
+  </div>
+</div>
+<script>
+let currentId = null;
+async function loadDatasets() {
+  const ds = await (await fetch('/api/datasets')).json();
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  ds.forEach((d, idx) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (idx === 0 ? ' active' : '');
+    b.textContent = `${d.name} (${d.size_mb} MB)`;
+    b.onclick = () => selectDataset(d.id, b);
+    tabs.appendChild(b);
+  });
+  if (ds.length) selectDataset(ds[0].id, tabs.firstChild);
+}
+async function selectDataset(id, btn) {
+  currentId = id;
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const p = await (await fetch(`/api/profile?id=${encodeURIComponent(id)}`)).json();
+  document.getElementById('meta').textContent = `${p.rows.toLocaleString()} rows · ${p.columns.length} columns`;
+  const badges = Object.entries(p.fill_pct).map(([k, v]) => `<span class="badge">${k}: ${v}%</span>`).join('');
+  document.getElementById('profile').innerHTML = `<strong>${p.name}</strong><div class="badges">${badges}</div>`;
+  await loadRows();
+}
+async function loadRows() {
+  if (!currentId) return;
+  const q = document.getElementById('search').value;
+  const data = await (await fetch(`/api/rows?id=${encodeURIComponent(currentId)}&q=${encodeURIComponent(q)}&limit=50`)).json();
+  const head = '<tr>' + data.columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  const body = data.rows.map(r => '<tr>' + r.map(v => `<td title="${v.replace(/"/g, '&quot;')}">${v}</td>`).join('') + '</tr>').join('');
+  document.getElementById('grid').innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+document.getElementById('search').addEventListener('input', () => loadRows());
+loadDatasets();
+</script>
+</body>
+</html>
