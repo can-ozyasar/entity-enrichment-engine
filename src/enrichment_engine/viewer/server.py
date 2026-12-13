@@ -129,13 +129,15 @@ def serve(data_dir: Path, port: int = 8765) -> None:
             if parsed.path == "/api/profile":
                 ds_id = qs.get("id", [""])[0]
                 if ds_id not in state.datasets:
-                    self._json({"error": "not_found"}, status=404); return
+                    self._json({"error": "not_found"}, status=404)
+                    return
                 self._json(state.profile(ds_id))
                 return
             if parsed.path == "/api/rows":
                 ds_id = qs.get("id", [""])[0]
                 if ds_id not in state.datasets:
-                    self._json({"error": "not_found"}, status=404); return
+                    self._json({"error": "not_found"}, status=404)
+                    return
                 self._json(
                     state.query_rows(
                         ds_id,

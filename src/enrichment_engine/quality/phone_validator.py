@@ -7,7 +7,6 @@ import duckdb
 import phonenumbers
 from phonenumbers import PhoneNumberType
 
-
 LINE_TYPE_LABELS: dict[int, str] = {
     PhoneNumberType.FIXED_LINE: "landline",
     PhoneNumberType.MOBILE: "mobile",

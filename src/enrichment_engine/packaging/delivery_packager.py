@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import datetime as dt
-from datetime import UTC
 import hashlib
 import json
 import zipfile
+from datetime import UTC
 from pathlib import Path
 
 import duckdb
