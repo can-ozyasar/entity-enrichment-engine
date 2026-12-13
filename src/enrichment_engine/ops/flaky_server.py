@@ -13,12 +13,13 @@ import http.server
 import os
 import socketserver
 import sys
+from typing import ClassVar
 
 PAYLOAD = bz2.compress(os.urandom(300_000) * 4)
 
 
 class FlakyHandler(http.server.BaseHTTPRequestHandler):
-    seen_requests: dict[str, int] = {}
+    seen_requests: ClassVar[dict[str, int]] = {}
 
     def log_message(self, *args: object) -> None:
         return

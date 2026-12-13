@@ -106,7 +106,7 @@ def run_judge(
     with tempfile.TemporaryDirectory(prefix="llm-judge-") as workdir:
         try:
             env = dict(os.environ, MAX_THINKING_TOKENS=str(thinking_tokens)) if thinking_tokens is not None else None
-            proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=TIMEOUT_SECONDS, env=env)
+            proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=TIMEOUT_SECONDS, env=env, check=False)
         except subprocess.TimeoutExpired:
             return JudgeResult(None, 0, 0, 0.0, time.monotonic() - started, "timeout")
         except FileNotFoundError:

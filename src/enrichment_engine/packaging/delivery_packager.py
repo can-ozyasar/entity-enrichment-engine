@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from datetime import UTC
 import hashlib
 import json
 import zipfile
@@ -63,7 +64,7 @@ def export_delivery_bundle(
 
     manifest = {
         "bundle": bundle_name,
-        "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "created_at": dt.datetime.now(UTC).isoformat(timespec="seconds"),
         "files": files_meta,
     }
     (bundle_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

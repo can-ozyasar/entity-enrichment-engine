@@ -30,8 +30,12 @@ def scan_cached_page(path: Path) -> list[tuple[str, str, str]]:
     """Scan a single cached JSON/JSON.GZ page against the global ``_INDEX`` map."""
     matches: list[tuple[str, str, str]] = []
     try:
-        raw = gzip.open(path, "rt", encoding="utf-8").read() if str(path).endswith(".gz") else path.read_text(encoding="utf-8")
-        data = json.loads(raw)
+        if str(path).endswith(".gz"):
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                raw_text = fh.read()
+        else:
+            raw_text = path.read_text(encoding="utf-8")
+        data = json.loads(raw_text)
         url, html = (data[0], data[1]) if isinstance(data, list) else (data.get("url", ""), data.get("html", ""))
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html or ""))
     except Exception:
