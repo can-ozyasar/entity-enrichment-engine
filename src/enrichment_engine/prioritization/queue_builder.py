@@ -260,9 +260,9 @@ def build_priority_queue(
     con.execute(f"COPY prioritized_queue TO '{queue_path}' (FORMAT parquet, COMPRESSION zstd)")
 
     summary = {
-        "total_entities": con.sql("SELECT count(*) FROM prioritized_queue").fetchone()[0],
-        "priority_counts": dict(con.sql("SELECT priority, count(*) FROM prioritized_queue GROUP BY 1 ORDER BY 1").fetchall()),
-        "role_counts": dict(con.sql("SELECT role, count(*) FROM prioritized_queue GROUP BY 1 ORDER BY 2 DESC").fetchall()),
+        "total_entities": con.execute("SELECT count(*) FROM prioritized_queue").fetchone()[0],
+        "priority_counts": dict(con.execute("SELECT priority, count(*) FROM prioritized_queue GROUP BY 1 ORDER BY 1").fetchall()),
+        "role_counts": dict(con.execute("SELECT role, count(*) FROM prioritized_queue GROUP BY 1 ORDER BY 2 DESC").fetchall()),
         "elapsed_seconds": round(time.monotonic() - t0, 3),
     }
     (output_dir / "queue_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

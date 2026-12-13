@@ -227,16 +227,16 @@ def run_scoring_engine(
     con.execute(f"CREATE TABLE scored AS {sql}")
     con.execute(f"COPY scored TO '{output_parquet}' (FORMAT parquet, COMPRESSION zstd)")
 
-    total = con.sql("SELECT count(*) FROM scored").fetchone()[0]
-    in_count = con.sql(f"SELECT count(*) FROM read_parquet('{queue_parquet}')").fetchone()[0]
+    total = con.execute("SELECT count(*) FROM scored").fetchone()[0]
+    in_count = con.execute(f"SELECT count(*) FROM read_parquet('{queue_parquet}')").fetchone()[0]
     assert total == in_count, f"Row count mismatch: {total} != {in_count}"
 
     summary = {
         "total_rows": total,
-        "usable_rows": con.sql("SELECT count(*) FROM scored WHERE usable").fetchone()[0],
-        "decisions": dict(con.sql("SELECT decision, count(*) FROM scored GROUP BY 1 ORDER BY 2 DESC").fetchall()),
-        "blockers": dict(con.sql("SELECT b, count(*) FROM (SELECT unnest(blockers) b FROM scored) GROUP BY 1 ORDER BY 2 DESC").fetchall()),
-        "warnings": dict(con.sql("SELECT w, count(*) FROM (SELECT unnest(warnings) w FROM scored) GROUP BY 1 ORDER BY 2 DESC").fetchall()),
+        "usable_rows": con.execute("SELECT count(*) FROM scored WHERE usable").fetchone()[0],
+        "decisions": dict(con.execute("SELECT decision, count(*) FROM scored GROUP BY 1 ORDER BY 2 DESC").fetchall()),
+        "blockers": dict(con.execute("SELECT b, count(*) FROM (SELECT unnest(blockers) b FROM scored) GROUP BY 1 ORDER BY 2 DESC").fetchall()),
+        "warnings": dict(con.execute("SELECT w, count(*) FROM (SELECT unnest(warnings) w FROM scored) GROUP BY 1 ORDER BY 2 DESC").fetchall()),
     }
     if summary_json:
         summary_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
