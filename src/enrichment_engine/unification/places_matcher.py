@@ -45,7 +45,7 @@ def match_places(
     decisions = os.environ.get("TARGET_DECISIONS") or "('wave_1','wave_2','wave_3','hold','site_known','ready_verify')"
     token_expr = (
         "list_filter(string_split(trim(regexp_replace(lower(strip_accents({col})), '[^a-z0-9]+', ' ', 'g')), ' '), "
-        f"t -> length(t) > 1 AND NOT list_contains({stop_sql}, t))"
+        f"lambda t: length(t) > 1 AND NOT list_contains({stop_sql}, t))"
     )
 
     con.execute(
@@ -85,7 +85,7 @@ def match_places(
                p.websites, p.phones, p.emails, p.category, p.confidence, p.socials,
                p.lat, p.lon, p.category_path, p.operating_status, p.brand,
                len(list_intersect(f.tokens, p.tokens)) * 1.0 / len(list_distinct(list_concat(f.tokens, p.tokens))) AS score,
-               len(list_filter(list_intersect(f.tokens, p.tokens), t -> length(t) >= 4)) AS long_shared
+               len(list_filter(list_intersect(f.tokens, p.tokens), lambda t: length(t) >= 4)) AS long_shared
         FROM pairs
         JOIN firms f ON pairs.entity_id = f.entity_id
         JOIN places p ON pairs.place_id = p.place_id;

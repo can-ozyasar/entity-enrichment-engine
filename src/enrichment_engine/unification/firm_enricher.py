@@ -41,15 +41,15 @@ def enrich_company_profiles(
                m.lon,
                m.operating_status,
                m.brand,
-               coalesce(list_filter(m.socials, x -> x LIKE '%facebook.com%')[1], '') AS facebook,
-               coalesce(list_filter(m.socials, x -> x LIKE '%instagram.com%')[1], '') AS instagram,
-               coalesce(list_filter(m.socials, x -> x LIKE '%linkedin.com%')[1], '') AS linkedin,
-               coalesce(list_filter(m.socials, x -> x LIKE '%twitter.com%' OR x LIKE '%x.com%')[1], '') AS twitter,
+               coalesce(list_filter(m.socials, lambda x: x LIKE '%facebook.com%')[1], '') AS facebook,
+               coalesce(list_filter(m.socials, lambda x: x LIKE '%instagram.com%')[1], '') AS instagram,
+               coalesce(list_filter(m.socials, lambda x: x LIKE '%linkedin.com%')[1], '') AS linkedin,
+               coalesce(list_filter(m.socials, lambda x: x LIKE '%twitter.com%' OR x LIKE '%x.com%')[1], '') AS twitter,
                m.rule AS match_rule,
                m.confidence AS match_confidence,
                coalesce(
                  len(list_intersect(
-                   list_transform(coalesce(m.websites, []::VARCHAR[]), x -> regexp_replace(regexp_replace(lower(x), '^https?://(www[.])?', ''), '/.*$', '')),
+                   list_transform(coalesce(m.websites, []::VARCHAR[]), lambda x: regexp_replace(regexp_replace(lower(x), '^https?://(www[.])?', ''), '/.*$', '')),
                    coalesce(w.verified_domains, []::VARCHAR[])
                  )) > 0, false
                ) AS place_website_corroborated,

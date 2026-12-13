@@ -163,13 +163,13 @@ def run_scoring_engine(
           CASE WHEN name_empty THEN 'missing_name' END,
           CASE WHEN address_empty THEN 'missing_address' END,
           CASE WHEN NOT has_real_register_id THEN 'missing_register_id' END
-        ], x -> x IS NOT NULL) AS blockers,
+        ], lambda x: x IS NOT NULL) AS blockers,
         list_filter([
           CASE WHEN country = 'LV' OR NOT regexp_matches(coalesce(address, ''), '[0-9]') THEN 'weak_address' END,
           CASE WHEN coalesce(email_reg, '') <> '' AND NOT role_email THEN 'possible_personal_email' END,
           CASE WHEN code_scheme = 'cpv' THEN 'cpv_activity_only' END,
           CASE WHEN priority = 'P4' THEN 'dormant_or_zero_employees' END
-        ], x -> x IS NOT NULL) AS warnings
+        ], lambda x: x IS NOT NULL) AS warnings
       FROM base
     ),
     prob_web AS (
